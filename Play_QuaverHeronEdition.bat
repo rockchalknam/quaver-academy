@@ -81,12 +81,10 @@ if not exist "%LOCAL%\quaver.cfg" if exist "%SHARE%\quaver.cfg" copy /Y "%SHARE%
 
 if not exist "%LOCAL%\Quaver.exe" goto nocopy
 
-REM Students download this file from Flock. Save a copy on the laptop,
-REM then make a desktop shortcut to that copy (gets new songs too),
-REM remove the old HeronKeys shortcut, and clear the "downloaded from
-REM the internet" flag so Windows doesn't warn every time.
+REM Students download this file from the Academy page. Save a copy on the laptop,
+REM then make a desktop icon that opens that copy (gets new songs too).
 if /I not "%~f0"=="%LOCAL%\Play_QuaverHeronEdition.bat" copy /Y "%~f0" "%LOCAL%\Play_QuaverHeronEdition.bat" >nul
-powershell -NoProfile -ExecutionPolicy Bypass -Command "Unblock-File -LiteralPath '%LOCAL%\Play_QuaverHeronEdition.bat' -ErrorAction SilentlyContinue; $d=[Environment]::GetFolderPath('Desktop'); Remove-Item (Join-Path $d 'HeronKeys.lnk') -ErrorAction SilentlyContinue; $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d 'Quaver Heron Edition.lnk')); $s.TargetPath='%LOCAL%\Play_QuaverHeronEdition.bat'; $s.WorkingDirectory='%LOCAL%'; $s.IconLocation='%LOCAL%\Quaver.exe,0'; $s.Save()" >nul 2>&1
+call :makeicon
 
 echo    Songs loaded. Fingers on A S K L.
 echo.
@@ -128,3 +126,66 @@ echo    Still broken? Tell Mr. Nam!
 echo.
 pause
 exit /b 1
+
+REM ============================================================
+REM  Desktop icon. School laptops often block one way of making
+REM  shortcuts, so this tries three ways and checks each one.
+REM ============================================================
+:makeicon
+call :finddesktop
+set "LNK=%DESK%\Quaver Heron Edition.lnk"
+set "LAUNCH=%LOCAL%\Play_QuaverHeronEdition.bat"
+set "VBS=%TEMP%\qhe_icon.vbs"
+
+REM Clean up the old HeronKeys icon and last time's plain backup icon
+if exist "%DESK%\HeronKeys.lnk" del /f /q "%DESK%\HeronKeys.lnk" >nul 2>&1
+set "PLAIN=%DESK%\Quaver Heron Edition.bat"
+set "RUNNING_PLAIN="
+if /I "%~f0"=="%PLAIN%" set "RUNNING_PLAIN=1"
+if not defined RUNNING_PLAIN if exist "%PLAIN%" del /f /q "%PLAIN%" >nul 2>&1
+
+REM Clear the "downloaded from the internet" flag so Windows stops warning
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Unblock-File -LiteralPath $env:LAUNCH -ErrorAction SilentlyContinue" >nul 2>&1
+
+REM Way 1: PowerShell
+if exist "%LNK%" del /f /q "%LNK%" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:LNK); $s.TargetPath=$env:LAUNCH; $s.WorkingDirectory=$env:LOCAL; $s.IconLocation=$env:LOCAL+'\Quaver.exe,0'; $s.Save()" >nul 2>&1
+if exist "%LNK%" goto iconok
+
+REM Way 2: Windows Script Host
+> "%VBS%" echo Set s = CreateObject("WScript.Shell")
+>>"%VBS%" echo Set l = s.CreateShortcut("%LNK%")
+>>"%VBS%" echo l.TargetPath = "%LAUNCH%"
+>>"%VBS%" echo l.WorkingDirectory = "%LOCAL%"
+>>"%VBS%" echo l.IconLocation = "%LOCAL%\Quaver.exe,0"
+>>"%VBS%" echo l.Save
+cscript //nologo //B "%VBS%" >nul 2>&1
+del /f /q "%VBS%" >nul 2>&1
+if exist "%LNK%" goto iconok
+
+REM Way 3: put a copy of this launcher right on the desktop (no heron icon, but it works)
+if not defined RUNNING_PLAIN copy /Y "%LAUNCH%" "%PLAIN%" >nul 2>&1
+if exist "%PLAIN%" goto iconplain
+echo    Heads up: could not put an icon on your desktop.
+echo    Tell Mr. Nam. For today, open this file from Downloads.
+echo.
+exit /b 0
+:iconok
+echo    Desktop icon ready: Quaver Heron Edition
+echo.
+exit /b 0
+:iconplain
+echo    Desktop launcher ready: Quaver Heron Edition (plain icon)
+echo.
+exit /b 0
+
+REM Finds the real Desktop, even when OneDrive moved it
+:finddesktop
+set "DESK="
+for /f "tokens=2,*" %%A in ('reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders" /v Desktop 2^>nul ^| find /i "REG_"') do set "DESK=%%B"
+if defined DESK call set "DESK=%DESK%"
+if defined DESK if not exist "%DESK%\" set "DESK="
+if not defined DESK if defined OneDrive if exist "%OneDrive%\Desktop\" set "DESK=%OneDrive%\Desktop"
+if not defined DESK set "DESK=%USERPROFILE%\Desktop"
+if not exist "%DESK%\" mkdir "%DESK%" >nul 2>&1
+exit /b 0
