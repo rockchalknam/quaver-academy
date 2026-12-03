@@ -7,7 +7,7 @@ REM  One double-click:
 REM    1. Erases every old Quaver / HeronKeys file and icon
 REM    2. Copies a clean game (Quaver.exe) from Mr. Nam's drive
 REM    3. Puts ONE icon on the desktop that opens Quaver.exe
-REM    4. Copies all the maps, Academy maps included
+REM    Then students run Get_AcademyMaps.bat for the maps.
 REM  Built on Quaver (quavergame.com), standalone build by Adri
 REM ============================================================
 
@@ -28,7 +28,7 @@ REM and then have nothing to replace it with.
 if not exist "%SHARE%\Quaver.exe" goto noshare
 
 REM ---------- Step 1: erase ----------
-echo    [1/4] Erasing old Quaver files...
+echo    [1/3] Erasing old Quaver files...
 taskkill /F /IM Quaver.exe >nul 2>&1
 timeout /t 2 /nobreak >nul
 if exist "%OLDLOCAL%" rmdir /S /Q "%OLDLOCAL%" >nul 2>&1
@@ -44,9 +44,9 @@ echo          Done.
 echo.
 
 REM ---------- Step 2: game ----------
-echo    [2/4] Copying a fresh Quaver.exe and game files...
+echo    [2/3] Copying a fresh Quaver.exe and game files...
 echo          (about a minute, don't close this window)
-REM Everything except the Songs folder (step 4), launchers, scores, and logs
+REM Everything except the Songs folder (Get_AcademyMaps.bat does that), launchers, scores, and logs
 robocopy "%SHARE%" "%LOCAL%" /E /XD Songs Logs r /XF *.bat quaver.db *.log /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
 if not exist "%LOCAL%\Quaver.exe" goto nocopy
 REM Mr. Nam's starting settings, if he left any on the drive
@@ -55,29 +55,18 @@ echo          Done.
 echo.
 
 REM ---------- Step 3: one desktop icon ----------
-echo    [3/4] Making your desktop icon...
+echo    [3/3] Making your desktop icon...
 call :makeicon
-echo.
-
-REM ---------- Step 4: maps ----------
-echo    [4/4] Copying maps...
-robocopy "%SHARE%\Songs" "%LOCAL%\Songs" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
-set COUNT=0
-for /d %%D in ("%LOCAL%\Songs\*") do set /a COUNT+=1
-set ACAD=0
-for /d %%D in ("%LOCAL%\Songs\HeronAcademy_*") do set /a ACAD+=1
-echo          %COUNT% maps ready (%ACAD% Academy maps).
 echo.
 
 color 0A
 echo    ======================================================
-echo     All set! From now on, open the game with the
-echo     Quaver Heron Edition icon on your desktop.
-echo     In the game, search: Academy
+echo     Game installed! One more step:
+echo     Go back to the Academy page and click
+echo     STEP 2: Get the Maps and Assignments.
 echo    ======================================================
 echo.
-timeout /t 3 /nobreak >nul
-start "" /D "%LOCAL%" "%LOCAL%\Quaver.exe"
+pause
 exit /b 0
 
 REM ============================================================
