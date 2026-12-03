@@ -258,6 +258,12 @@ nav{background:rgba(11,20,36,.92)}
         Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, find <b>Play_QuaverHeronEdition.bat</b>, and click <b>Keep</b> (or <b>Download dangerous file</b>).<br>
         <span style="color:var(--muted);font-size:13px">No Keep button? Use the <b>HeronKeys</b> icon on your desktop instead. No icon either? Partner up and tell Mr. Nam.</span>
       </div>
+      <div style="margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px solid var(--cyan);background:rgba(62,230,255,.08)">
+        <b style="color:var(--cyan)">🛡 Launcher blocked by Sophos? Skip it.</b><br>
+        If you played before, the game is already on your laptop. Press <kbd>Win</kbd> + <kbd>R</kbd>, paste this, and press Enter:<br>
+        <code style="user-select:all;background:var(--panel2);padding:2px 6px;border-radius:6px">%LOCALAPPDATA%\QuaverHeronEdition\Quaver.exe</code><br>
+        <span style="color:var(--muted);font-size:13px">Didn't open? Try <code style="user-select:all">%LOCALAPPDATA%\HeronKeys\Quaver.exe</code>. Missing a map? Use the <b>⬇ Get this map</b> button on its card and drag the file onto the game. Never played before? Partner up today.</span>
+      </div>
       <p class="pts" style="font-size:13px;margin:10px 0 0">First time? Download it, open it from Downloads, and if Windows says "Windows protected your PC," click <b>More info</b>, then <b>Run anyway</b>. After that, use the desktop icon.</p>
     </div>
     <div class="panel">
@@ -357,7 +363,7 @@ const DAYS = [
    pass = accuracy % needed (defaults to PASS)                       */
 const EX = [
 { id:"1A", day:"day1", name:"1K: First Taps", req:true, size:"Tiny", pts:50,
-  map:"Academy 1K-1: First Taps",
+  map:"Academy 1K-1: First Taps", qp:"maps/HeronAcademy_1K-1_FirstTaps.qp",
   intro:"Every note lands right on the beat. Your only job is timing.",
   steps:[
    "Put your right index finger on <kbd>K</kbd>. Rest your other fingers on <kbd>A</kbd> <kbd>S</kbd> <kbd>L</kbd> anyway.",
@@ -368,7 +374,7 @@ const EX = [
   hint:"Hitting too early? You're probably watching the top of the screen. Watch the receptor line at the bottom and tap when the note touches it." },
 
 { id:"1B", day:"day1", name:"1K: Breathe", req:true, size:"Tiny", pts:50,
-  map:"Academy 1K-2: Breathe", readFirst:"1K: First Taps",
+  map:"Academy 1K-2: Breathe", qp:"maps/HeronAcademy_1K-2_Breathe.qp", readFirst:"1K: First Taps",
   intro:"Now there are gaps. Rests are part of the rhythm too.",
   steps:[
    "Pick <b>1K-2: Breathe</b>.",
@@ -378,7 +384,7 @@ const EX = [
   hint:"Count out loud quietly: 1, 2, 3, 4. Rests are just numbers you don't tap on." },
 
 { id:"1S", day:"day1", name:"1K Studio", req:true, size:"Tiny", pts:50, studio:true,
-  map:"Academy Studio 1K: Your First Notes", goal:"8 notes on K, all on beat lines", readFirst:"1K: First Taps",
+  map:"Academy Studio 1K: Your First Notes", qp:"maps/HeronAcademy_Studio1K_YourFirstNotes.qp", goal:"8 notes on K, all on beat lines", readFirst:"1K: First Taps",
   intro:"Time to build instead of play. This map has music and only one note. You add the rest.",
   steps:[
    "Search <b>Academy Studio</b>, pick <b>Studio 1K: Your First Notes</b>, and open it in the <b>Editor</b>.",
@@ -391,7 +397,7 @@ const EX = [
 
 
 { id:"1C", day:"day1", name:"1K: Hold It", req:false, size:"Tiny", pts:50, pass:80,
-  map:"Academy 1K-3: Hold It",
+  map:"Academy 1K-3: Hold It", qp:"maps/HeronAcademy_1K-3_HoldIt.qp",
   intro:"Long notes! Press when the head hits the line, hold, and let go when the tail ends.",
   steps:[
    "Pick <b>1K-3: Hold It</b>.",
@@ -401,7 +407,7 @@ const EX = [
   hint:"Long notes usually match a sound that lasts, like a sung note or a held synth. Listen for it." },
 
 { id:"2A", day:"day2", name:"2K: Ping Pong", req:true, size:"Tiny", pts:75,
-  map:"Academy 2K-1: Ping Pong",
+  map:"Academy 2K-1: Ping Pong", qp:"maps/HeronAcademy_2K-1_PingPong.qp",
   intro:"Left, right, left, right. Your hands take turns.",
   steps:[
    "Left index on <kbd>S</kbd>, right index on <kbd>K</kbd>.",
@@ -411,7 +417,7 @@ const EX = [
   hint:"Tense hands miss. Shake them out, then rest your fingers lightly on the keys before the song starts." },
 
 { id:"2B", day:"day2", name:"2K: Double Up", req:true, size:"Short", pts:100,
-  map:"Academy 2K-2: Double Up", readFirst:"2K: Ping Pong",
+  map:"Academy 2K-2: Double Up", qp:"maps/HeronAcademy_2K-2_DoubleUp.qp", readFirst:"2K: Ping Pong",
   intro:"Two new moves: <b>jumps</b> (both keys at the same time) and <b>jacks</b> (the same key twice in a row).",
   steps:[
    "Pick <b>2K-2: Double Up</b>.",
@@ -421,7 +427,7 @@ const EX = [
   hint:"Jumps feel like a clap. Jacks feel like a drum hit. Try each one on your desk before you play." },
 
 { id:"2S", day:"day2", name:"2K Studio", req:true, size:"Short", pts:75, studio:true,
-  map:"Academy Studio 2K: Your Ping Pong", goal:"4 bars of Ping Pong on S and K, plus 1 jump", readFirst:"2K: Ping Pong",
+  map:"Academy Studio 2K: Your Ping Pong", qp:"maps/HeronAcademy_Studio2K_YourPingPong.qp", goal:"4 bars of Ping Pong on S and K, plus 1 jump", readFirst:"2K: Ping Pong",
   intro:"Build what you just played. One bar is 4 beats, so 4 bars is 16 beat lines.",
   steps:[
    "Open <b>Studio 2K: Your Ping Pong</b> in the <b>Editor</b>.",
@@ -434,7 +440,7 @@ const EX = [
 
 
 { id:"2C", day:"day2", name:"2K: Faster Feathers", req:false, size:"Short", pts:75, pass:80,
-  map:"Academy 2K-3: Faster Feathers",
+  map:"Academy 2K-3: Faster Feathers", qp:"maps/HeronAcademy_2K-3_FasterFeathers.qp",
   intro:"Same moves, faster song. Can your hands keep up?",
   steps:[
    "Pick <b>2K-3: Faster Feathers</b>.",
@@ -443,7 +449,7 @@ const EX = [
   hint:"Notes too squished together? Turn up your scroll speed in Options. That spreads them out. Scroll speed is allowed, rate changes are not." },
 
 { id:"3A", day:"day3", name:"3K: Right Hand Roll", req:true, size:"Tiny", pts:75,
-  map:"Academy 3K-1: Right Hand Roll",
+  map:"Academy 3K-1: Right Hand Roll", qp:"maps/HeronAcademy_3K-1_RightHandRoll.qp",
   intro:"Your right middle finger joins in on <kbd>L</kbd>. Now your right hand plays two lanes.",
   steps:[
    "Left index on <kbd>S</kbd>. Right index on <kbd>K</kbd>, right middle on <kbd>L</kbd>.",
@@ -453,7 +459,7 @@ const EX = [
   hint:"Middle finger feels slow? That's normal. It gets faster every day you practice." },
 
 { id:"3B", day:"day3", name:"3K: Stairway", req:true, size:"Short", pts:100,
-  map:"Academy 3K-2: Stairway", readFirst:"3K: Right Hand Roll",
+  map:"Academy 3K-2: Stairway", qp:"maps/HeronAcademy_3K-2_Stairway.qp", readFirst:"3K: Right Hand Roll",
   intro:"Notes that climb across lanes are called <b>stairs</b>.",
   steps:[
    "Pick <b>3K-2: Stairway</b>.",
@@ -463,7 +469,7 @@ const EX = [
   hint:"Watch the full stair shape coming down, then play it like one move instead of three separate notes." },
 
 { id:"3S", day:"day3", name:"3K Studio", req:true, size:"Short", pts:75, studio:true,
-  map:"Academy Studio 3K: Your Stairway", goal:"1 stair up + 1 stair down on S K L", readFirst:"3K: Stairway",
+  map:"Academy Studio 3K: Your Stairway", qp:"maps/HeronAcademy_Studio3K_YourStairway.qp", goal:"1 stair up + 1 stair down on S K L", readFirst:"3K: Stairway",
   intro:"Stairs are the first pattern every mapper learns. Now you build one.",
   steps:[
    "Open <b>Studio 3K: Your Stairway</b> in the <b>Editor</b>.",
@@ -477,7 +483,7 @@ const EX = [
 
 
 { id:"3C", day:"day3", name:"3K: Chord Stack", req:false, size:"Short", pts:75, pass:80,
-  map:"Academy 3K-3: Chord Stack",
+  map:"Academy 3K-3: Chord Stack", qp:"maps/HeronAcademy_3K-3_ChordStack.qp",
   intro:"Chords are 2 or 3 notes at the same time. This one mixes everything from 1K to 3K.",
   steps:[
    "Pick <b>3K-3: Chord Stack</b>.",
@@ -486,7 +492,7 @@ const EX = [
   hint:"Chords throw you off the beat. Hit the chord, then reset your hand right away for the next note." },
 
 { id:"4A", day:"day4", name:"4K: Full Flock", req:true, size:"Tiny", pts:100,
-  map:"Academy 4K-1: Full Flock",
+  map:"Academy 4K-1: Full Flock", qp:"maps/HeronAcademy_4K-1_FullFlock.qp",
   intro:"Your left middle finger joins on <kbd>A</kbd>. All four lanes, slow song, nothing tricky.",
   steps:[
    "Left middle on <kbd>A</kbd>, left index on <kbd>S</kbd>, right index on <kbd>K</kbd>, right middle on <kbd>L</kbd>.",
@@ -496,7 +502,7 @@ const EX = [
   hint:"Left hand and right hand are mirrors. Whatever your right hand learned in 3K, your left hand can do too." },
 
 { id:"4B", day:"day4", name:"4K: Heron Steps", req:true, size:"Short", pts:150,
-  map:"Academy 4K-2: Heron Steps", readFirst:"4K: Full Flock",
+  map:"Academy 4K-2: Heron Steps", qp:"maps/HeronAcademy_4K-2_HeronSteps.qp", readFirst:"4K: Full Flock",
   intro:"Four-lane stairs and jumps. This is real Quaver now.",
   steps:[
    "Pick <b>4K-2: Heron Steps</b>.",
@@ -664,6 +670,7 @@ function card(e){
   const passTxt = e.goal ? e.goal : passOf(e) ? `${passOf(e)}% accuracy` : "beat your tryout score";
   let b = `<p class="meta">${e.readFirst?`<b>Do first:</b> ${e.readFirst} · `:""}<b>Size:</b> ${e.size} (${e.size==="Tiny"?"under 10 min":"10 to 20 min"}) · <b>Points:</b> ${pts}</p>`;
   b += `<div class="mapbox"><div><div class="lbl" style="margin:0 0 2px">MAP</div><b>${e.map}</b></div><div><div class="lbl" style="margin:0 0 2px">${e.studio?"TO FINISH":"TO PASS"}</div><b class="passv">${passTxt}</b></div></div>`;
+  if(e.qp) b += `<div class="row" style="margin:4px 0 10px"><a class="btn y" href="${e.qp}" download>⬇ Get this map</a><span class="pts" style="font-size:13px">Don't see it in the game? Download it, then drag the file onto the Quaver window.</span></div>`;
   b += `<div class="lbl">INSTRUCTIONS</div>`;
   if(e.intro) b += `<p style="margin:0 0 8px">${e.intro}</p>`;
   b += `<ol>${e.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
