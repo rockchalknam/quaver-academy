@@ -238,7 +238,7 @@ nav{background:rgba(11,20,36,.92)}
     <div class="panel">
       <p class="big-rule">NO MODIFIERS. EVER.</p>
       <ul class="rules">
-        <li>Always open the game with the <b>Quaver Heron Edition</b> icon on your desktop. It grabs new songs every time.</li>
+        <li>Always open the game with the <b>HeronKeys</b> icon on your desktop.</li>
         <li>Use the <b>same laptop every class</b>. Your scores only save on that laptop.</li>
         <li><b>No modifiers</b> on Academy maps: no Autoplay, no speed or rate changes. A screenshot with a modifier doesn't count.</li>
         <li><b>Headphones on.</b> Thirty songs at once is a lot.</li>
@@ -248,21 +248,21 @@ nav{background:rgba(11,20,36,.92)}
       <div class="row">
         <a class="launch-btn" id="launcherLink" href="#" download>
           <span class="lb-icon" aria-hidden="true">⬇</span>
-          <span class="lb-text"><span class="lb-kicker">STEP 1 · START HERE</span><span class="lb-main">Download the Launcher</span><span class="lb-sub">Gets the game + all the Academy maps</span></span>
+          <span class="lb-text"><span class="lb-kicker">STEP 1 · START HERE</span><span class="lb-main">Download the Launcher</span><span class="lb-sub">Gets the game. Academy maps come from each card below.</span></span>
           <span class="lb-new">NEW</span>
         </a>
         <a class="btn ghost" href="#turnin">How to turn in</a>
       </div>
       <div style="margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px solid var(--yellow);background:rgba(255,216,74,.1)">
         <b style="color:var(--yellow)">⚠ Chrome says the download is "dangerous"?</b> It's safe, it's from Mr. Nam.<br>
-        Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, find <b>Play_QuaverHeronEdition.bat</b>, and click <b>Keep</b> (or <b>Download dangerous file</b>).<br>
+        Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, find <b>Play_HeronKeys.bat</b>, and click <b>Keep</b> (or <b>Download dangerous file</b>).<br>
         <span style="color:var(--muted);font-size:13px">No Keep button? Use the <b>HeronKeys</b> icon on your desktop instead. No icon either? Partner up and tell Mr. Nam.</span>
       </div>
       <div style="margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px solid var(--cyan);background:rgba(62,230,255,.08)">
         <b style="color:var(--cyan)">🛡 Launcher blocked by Sophos? Skip it.</b><br>
         If you played before, the game is already on your laptop. Press <kbd>Win</kbd> + <kbd>R</kbd>, paste this, and press Enter:<br>
-        <code style="user-select:all;background:var(--panel2);padding:2px 6px;border-radius:6px">%LOCALAPPDATA%\QuaverHeronEdition\Quaver.exe</code><br>
-        <span style="color:var(--muted);font-size:13px">Didn't open? Try <code style="user-select:all">%LOCALAPPDATA%\HeronKeys\Quaver.exe</code>. Missing a map? Use the <b>⬇ Get this map</b> button on its card and drag the file onto the game. Never played before? Partner up today.</span>
+        <code style="user-select:all;background:var(--panel2);padding:2px 6px;border-radius:6px">%LOCALAPPDATA%\HeronKeys\Quaver.exe</code><br>
+        <span style="color:var(--muted);font-size:13px">Didn't open? Try <code style="user-select:all">%LOCALAPPDATA%\QuaverHeronEdition\Quaver.exe</code>. Missing a map? Use the <b>⬇ Get this map</b> button on its card and drag the file onto the game. Never played before? Partner up today.</span>
       </div>
       <p class="pts" style="font-size:13px;margin:10px 0 0">First time? Download it, open it from Downloads, and if Windows says "Windows protected your PC," click <b>More info</b>, then <b>Run anyway</b>. After that, use the desktop icon.</p>
     </div>
@@ -271,7 +271,7 @@ nav{background:rgba(11,20,36,.92)}
       <p style="margin:0 0 8px">Each level adds one lane. Find that level's Academy maps, play them until you pass, screenshot your results, and turn it in. Then finish with a quick <b style="color:var(--cyan)">Studio</b> card, where you build a few bars of the same pattern in the editor.</p>
       <p style="margin:0 0 8px"><span class="pill p-req">Required</span>You need these to rank up.<br><span class="pill p-opt">Bonus</span>Optional, but worth <b>2x points</b>.</p>
       <p style="margin:0 0 8px"><span class="pill p-tiny">Tiny</span>under 10 min &nbsp; <span class="pill p-short">Short</span>10 to 20 min</p>
-      <p style="margin:0 0 8px"><b>To find Academy maps:</b> on the song screen, type <b style="color:var(--cyan)">Academy</b> in the search bar.</p>
+      <p style="margin:0 0 8px"><b>Getting Academy maps:</b> click <b style="color:var(--yellow)">⬇ Get this map</b> on a card, then drag the file onto the Quaver window. In the game, type <b style="color:var(--cyan)">Academy</b> in the search bar to find it.</p>
       <p style="margin:0 0 8px"><b style="color:var(--cyan)">🎟 Free seating:</b> pass <b>6 Academy cards</b> (Required, Bonus or Studio) and you earn free seating. Check the <a href="board.html" style="color:var(--cyan)">Class Board</a>.</p>
       <p style="margin:0">Finish every Required card to earn your <b style="color:var(--yellow)">Mapper License</b>. That's your ticket into the editor to build your own map.</p>
     </div>
@@ -347,7 +347,7 @@ const BOARD_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDM
 const ROSTER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDMSSHjDBlXZVB_VZZnTDsyHV_bXrrNF_lRFUx6bAMG124e865k5cl-ABfSGvgobZkmr0QC2-/pub?gid=1885056124&single=true&output=csv";
 const SYNC_SECONDS = 60;
 // The launcher students download (put the .bat in this quaver/ folder)
-const LAUNCHER_FILE = "Play_QuaverHeronEdition.bat";
+const LAUNCHER_FILE = "Play_HeronKeys.bat";
 const PASS = 85; // default accuracy needed to pass
 
 /* ---------- Days ---------- */
@@ -670,7 +670,7 @@ function card(e){
   const passTxt = e.goal ? e.goal : passOf(e) ? `${passOf(e)}% accuracy` : "beat your tryout score";
   let b = `<p class="meta">${e.readFirst?`<b>Do first:</b> ${e.readFirst} · `:""}<b>Size:</b> ${e.size} (${e.size==="Tiny"?"under 10 min":"10 to 20 min"}) · <b>Points:</b> ${pts}</p>`;
   b += `<div class="mapbox"><div><div class="lbl" style="margin:0 0 2px">MAP</div><b>${e.map}</b></div><div><div class="lbl" style="margin:0 0 2px">${e.studio?"TO FINISH":"TO PASS"}</div><b class="passv">${passTxt}</b></div></div>`;
-  if(e.qp) b += `<div class="row" style="margin:4px 0 10px"><a class="btn y" href="${e.qp}" download>⬇ Get this map</a><span class="pts" style="font-size:13px">Don't see it in the game? Download it, then drag the file onto the Quaver window.</span></div>`;
+  if(e.qp) b += `<div class="row" style="margin:4px 0 10px"><a class="btn y" href="${e.qp}" download>⬇ Get this map</a><span class="pts" style="font-size:13px">Download it, then drag the file onto the Quaver window to add it. You only need to do this once per map.</span></div>`;
   b += `<div class="lbl">INSTRUCTIONS</div>`;
   if(e.intro) b += `<p style="margin:0 0 8px">${e.intro}</p>`;
   b += `<ol>${e.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
