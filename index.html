@@ -238,7 +238,7 @@ nav{background:rgba(11,20,36,.92)}
     <div class="panel">
       <p class="big-rule">NO MODIFIERS. EVER.</p>
       <ul class="rules">
-        <li>Always open the game with the <b>HeronKeys</b> icon on your desktop.</li>
+        <li>Always open the game with the <b>Quaver Heron Edition</b> icon on your desktop.</li>
         <li>Use the <b>same laptop every class</b>. Your scores only save on that laptop.</li>
         <li><b>No modifiers</b> on Academy maps: no Autoplay, no speed or rate changes. A screenshot with a modifier doesn't count.</li>
         <li><b>Headphones on.</b> Thirty songs at once is a lot.</li>
@@ -248,7 +248,7 @@ nav{background:rgba(11,20,36,.92)}
       <div class="row">
         <a class="launch-btn" id="launcherLink" href="#" download>
           <span class="lb-icon" aria-hidden="true">⬇</span>
-          <span class="lb-text"><span class="lb-kicker">STEP 1 · START HERE</span><span class="lb-main">Download the Launcher</span><span class="lb-sub">Gets the game and the HeronKeys desktop icon.</span></span>
+          <span class="lb-text"><span class="lb-kicker">STEP 1 · START HERE</span><span class="lb-main">Fresh Install</span><span class="lb-sub">Clears old icons, installs the game and all maps, makes ONE desktop icon.</span></span>
           <span class="lb-new">NEW</span>
         </a>
         <a class="launch-btn" id="mapsLink" href="Get_AcademyMaps.bat" download="Get_AcademyMaps.bat" style="background:linear-gradient(135deg,#7ff0ff 0%,#3ee6ff 50%,#1fb3cc 100%);border-color:#c9f8ff;box-shadow:0 6px 0 #127c8f;animation:none">
@@ -259,16 +259,16 @@ nav{background:rgba(11,20,36,.92)}
       </div>
       <div style="margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px solid var(--yellow);background:rgba(255,216,74,.1)">
         <b style="color:var(--yellow)">⚠ Chrome says the download is "dangerous"?</b> It's safe, it's from Mr. Nam.<br>
-        Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, find <b>Play_HeronKeys.bat</b>, and click <b>Keep</b> (or <b>Download dangerous file</b>).<br>
-        <span style="color:var(--muted);font-size:13px">No Keep button? Use the <b>HeronKeys</b> icon on your desktop instead. No icon either? Partner up and tell Mr. Nam.</span>
+        Press <kbd>Ctrl</kbd> + <kbd>J</kbd>, find <b>Reset_QuaverHeronEdition.bat</b>, and click <b>Keep</b> (or <b>Download dangerous file</b>).<br>
+        <span style="color:var(--muted);font-size:13px">No Keep button? Use the <b>Quaver Heron Edition</b> or <b>HeronKeys</b> icon on your desktop instead. No icon either? Partner up and tell Mr. Nam.</span>
       </div>
       <div style="margin:12px 0 0;padding:12px 14px;border-radius:12px;border:2px solid var(--cyan);background:rgba(62,230,255,.08)">
         <b style="color:var(--cyan)">🛡 Launcher blocked by Sophos? Skip it.</b><br>
         If you played before, the game is already on your laptop. Press <kbd>Win</kbd> + <kbd>R</kbd>, paste this, and press Enter:<br>
-        <code style="user-select:all;background:var(--panel2);padding:2px 6px;border-radius:6px">%LOCALAPPDATA%\HeronKeys\Quaver.exe</code><br>
-        <span style="color:var(--muted);font-size:13px">Didn't open? Try <code style="user-select:all">%LOCALAPPDATA%\QuaverHeronEdition\Quaver.exe</code>. Missing a map? Use the <b>⬇ Get this map</b> button on its card and drag the file onto the game. Never played before? Partner up today.</span>
+        <code style="user-select:all;background:var(--panel2);padding:2px 6px;border-radius:6px">%LOCALAPPDATA%\QuaverHeronEdition\Quaver.exe</code><br>
+        <span style="color:var(--muted);font-size:13px">Didn't open? Try <code style="user-select:all">%LOCALAPPDATA%\HeronKeys\Quaver.exe</code>. Missing a map? Use the <b>⬇ Get this map</b> button on its card and drag the file onto the game. Never played before? Partner up today.</span>
       </div>
-      <p class="pts" style="font-size:13px;margin:10px 0 0">First time? Download it, open it from Downloads, and if Windows says "Windows protected your PC," click <b>More info</b>, then <b>Run anyway</b>. After that, use the desktop icon.</p>
+      <p class="pts" style="font-size:13px;margin:10px 0 0">Run the Fresh Install once: download it, open it from Downloads, and if Windows says "Windows protected your PC," click <b>More info</b>, then <b>Run anyway</b>. After that, use the desktop icon.</p>
     </div>
     <div class="panel">
       <h3 style="font-size:20px;margin-bottom:8px">How the Academy works</h3>
@@ -351,7 +351,7 @@ const BOARD_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDM
 const ROSTER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDMSSHjDBlXZVB_VZZnTDsyHV_bXrrNF_lRFUx6bAMG124e865k5cl-ABfSGvgobZkmr0QC2-/pub?gid=1885056124&single=true&output=csv";
 const SYNC_SECONDS = 60;
 // The launcher students download (put the .bat in this quaver/ folder)
-const LAUNCHER_FILE = "Play_HeronKeys.bat";
+const LAUNCHER_FILE = "Reset_QuaverHeronEdition.bat";
 const PASS = 85; // default accuracy needed to pass
 
 /* ---------- Days ---------- */
