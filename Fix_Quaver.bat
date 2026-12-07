@@ -2,127 +2,90 @@
 title Quaver: Heron Edition - Fix My Game
 color 0B
 REM ============================================================
-REM  Quaver: Heron Edition FIX MY GAME
-REM  Gets QuaverHeronEdition.zip from a flash drive (if this file
-REM  is on one) or from Mr. Nam's shared drive, then:
-REM    1. Copies the zip to the laptop
-REM    2. Erases every old Quaver / HeronKeys file and icon
-REM    3. Installs a fresh game with all maps and assignments
-REM    4. Puts ONE Quaver Heron Edition shortcut on the desktop
+REM  Quaver: Heron Edition FIX MY GAME for VRMS VGD
+REM  (Same commands as the Fresh Install Sophos already allowed, plus maps.)
+REM  One double-click:
+REM    1. Erases every old Quaver / HeronKeys file and icon
+REM    2. Copies a clean game (Quaver.exe) from Mr. Nam's drive
+REM    3. Puts ONE icon on the desktop that opens Quaver.exe
+REM    4. Copies all the maps, Academy maps included
+REM  Built on Quaver (quavergame.com), standalone build by Adri
 REM ============================================================
 
+set "SHARE=\\FILESERVER\student$\VRMS\VRMS Tech\Nguyen\QuaverHeronEdition"
 set "LOCAL=%LOCALAPPDATA%\QuaverHeronEdition"
 set "OLDLOCAL=%LOCALAPPDATA%\HeronKeys"
-REM Work in the student's Downloads folder (like a USB copy), not Temp
-set "WORK=%USERPROFILE%\Downloads\QuaverInstall"
 set "ME=%~f0"
-set "SHARE=\\FILESERVER\student$\VRMS\VRMS Tech\Nguyen"
-set "ZIP="
-if exist "%~dp0QuaverHeronEdition.zip" set "ZIP=%~dp0QuaverHeronEdition.zip"
-if not defined ZIP if exist "%SHARE%\QuaverHeronEdition.zip" set "ZIP=%SHARE%\QuaverHeronEdition.zip"
-if not defined ZIP if exist "%SHARE%\QuaverHeronEdition\QuaverHeronEdition.zip" set "ZIP=%SHARE%\QuaverHeronEdition\QuaverHeronEdition.zip"
-
 
 cls
 echo.
 echo    ======================================================
 echo        QUAVER: HERON EDITION  -  FIX MY GAME
-echo        Installing for: %USERNAME%
 echo    ======================================================
 echo.
-if defined ZIP goto fromzip
-color 0C
-echo    Can't find the game zip. Nothing was changed on this laptop.
-echo    Make sure you're on school Wi-Fi, then tell Mr. Nam!
-echo.
-pause
-exit /b 1
 
-:fromzip
-echo    [1/4] Copying the game zip to your Downloads folder... (a few minutes, don't close this window)
-echo          From: %ZIP%
-if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
-mkdir "%WORK%" >nul 2>&1
-copy /Y "%ZIP%" "%WORK%\game.zip" >nul
-if not exist "%WORK%\game.zip" goto copyfail
-echo          Downloaded.
-echo.
-goto install
+REM Check the drive FIRST, so we never erase a working game
+REM and then have nothing to replace it with.
+if not exist "%SHARE%\Quaver.exe" goto noshare
 
-:copyfail
-color 0C
-echo    The download didn't finish. Nothing was erased.
-echo    Close this window and run it again. Still stuck? Tell Mr. Nam!
-echo.
-pause
-exit /b 1
-
-REM ============================================================
-REM  Install
-REM ============================================================
-:install
-
-REM Unzip first, so nothing gets erased if the zip is bad
-if exist "%WORK%\game.zip" (
-  echo    Unpacking the game...
-  mkdir "%WORK%\x" >nul 2>&1
-  tar -xf "%WORK%\game.zip" -C "%WORK%\x" >nul 2>&1
-)
-set "GAMESRC="
-if exist "%WORK%\x\QuaverHeronEdition\Quaver.exe" set "GAMESRC=%WORK%\x\QuaverHeronEdition"
-if not defined GAMESRC if exist "%WORK%\x\Quaver.exe" set "GAMESRC=%WORK%\x"
-if not defined GAMESRC goto badzip
-
-REM ---------- Step 2: erase ----------
-echo    [2/4] Erasing old Quaver files and icons...
+REM ---------- Step 1: erase ----------
+echo    [1/4] Erasing old Quaver files...
 taskkill /F /IM Quaver.exe >nul 2>&1
 timeout /t 2 /nobreak >nul
 if exist "%OLDLOCAL%" rmdir /S /Q "%OLDLOCAL%" >nul 2>&1
 if exist "%LOCAL%" rmdir /S /Q "%LOCAL%" >nul 2>&1
 if exist "%LOCAL%\Quaver.exe" goto lockedfiles
+
 call :finddesktop
-for %%P in ("*HeronKeys*" "*Quaver*" "*Heron Edition*" "Play_*" "Get_AcademyMaps*" "Reset_*") do call :cleanfolder "%DESK%" %%P
-for %%P in ("Play_HeronKeys*" "Play_QuaverHeronEdition*" "Get_AcademyMaps*" "Reset_QuaverHeronEdition*") do call :cleanfolder "%USERPROFILE%\Downloads" %%P
-call :removeheronkeys
+REM Old desktop icons and launchers (skips this file if it's on the desktop)
+for %%P in ("*HeronKeys*" "*Quaver*" "*Heron Edition*" "Play_*" "Get_AcademyMaps*") do call :cleanfolder "%DESK%" %%P
+REM Old launchers sitting in Downloads
+for %%P in ("Play_HeronKeys*" "Play_QuaverHeronEdition*" "Get_AcademyMaps*") do call :cleanfolder "%USERPROFILE%\Downloads" %%P
 echo          Done.
 echo.
 
-REM ---------- Step 3: install (a move on the same disk is instant) ----------
-echo    [3/4] Installing the game, maps, and assignments...
-move "%GAMESRC%" "%LOCAL%" >nul 2>&1
-if not exist "%LOCAL%\Quaver.exe" robocopy "%GAMESRC%" "%LOCAL%" /E /MT:16 /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
+REM ---------- Step 2: game ----------
+echo    [2/4] Copying a fresh Quaver.exe and game files...
+echo          (about a minute, don't close this window)
+REM Everything except the Songs folder (step 4), launchers, scores, and logs
+robocopy "%SHARE%" "%LOCAL%" /E /XD Songs Logs r /XF *.bat quaver.db *.log /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
 if not exist "%LOCAL%\Quaver.exe" goto nocopy
-REM No launchers, no one else's scores, no old logs
-del /F /Q "%LOCAL%\*.bat" "%LOCAL%\quaver.db" "%LOCAL%\*.log" >nul 2>&1
-if exist "%LOCAL%\Logs" rmdir /S /Q "%LOCAL%\Logs" >nul 2>&1
+REM Mr. Nam's starting settings, if he left any on the drive
+if exist "%SHARE%\quaver.cfg" copy /Y "%SHARE%\quaver.cfg" "%LOCAL%\quaver.cfg" >nul
+echo          Done.
+echo.
+
+REM ---------- Step 3: one desktop icon ----------
+echo    [3/4] Making your desktop icon...
+call :makeicon
+echo.
+
+REM ---------- Step 4: maps ----------
+echo    [4/4] Copying maps and assignments... (a few minutes)
+robocopy "%SHARE%\Songs" "%LOCAL%\Songs" /E /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
 set COUNT=0
 for /d %%D in ("%LOCAL%\Songs\*") do set /a COUNT+=1
 set ACAD=0
 for /d %%D in ("%LOCAL%\Songs\HeronAcademy_*") do set /a ACAD+=1
-echo          %COUNT% maps ready (%ACAD% Academy assignments).
+echo          %COUNT% maps ready (%ACAD% Academy maps).
 echo.
-
-REM ---------- Step 4: shortcut ----------
-echo    [4/4] Making the desktop shortcut...
-call :makeicon
-echo.
-
-REM Clean up the downloaded zip and unpacked copy
-cd /d "%USERPROFILE%"
-if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
 
 color 0A
 echo    ======================================================
-echo     ALL DONE! Open the Quaver Heron Edition icon
-echo     on your desktop and search: Academy
+echo     All set! From now on, open the game with the
+echo     Quaver Heron Edition icon on your desktop.
+echo     In the game, search: Academy
 echo    ======================================================
-timeout /t 5 >nul
+echo.
+timeout /t 3 /nobreak >nul
+start "" /D "%LOCAL%" "%LOCAL%\Quaver.exe"
 exit /b 0
 
-:badzip
+REM ============================================================
+:noshare
 color 0C
-echo    The game zip didn't unpack. Nothing was erased.
-echo    Run Fix_Quaver again.
+echo    Can't reach Mr. Nam's drive, so nothing was erased.
+echo    Make sure you're on school Wi-Fi, then tell Mr. Nam!
 echo.
 pause
 exit /b 1
@@ -130,59 +93,47 @@ exit /b 1
 :lockedfiles
 color 0C
 echo    Some old game files are still in use.
-echo    Restart the laptop, then run Fix_Quaver again.
+echo    Restart the laptop, then run this again.
 echo.
 pause
 exit /b 1
 
 :nocopy
 color 0C
-echo    The install didn't finish. Run Fix_Quaver again.
+echo    The copy didn't finish. Run this again.
+echo    Still broken? Tell Mr. Nam!
 echo.
 pause
 exit /b 1
 
 REM ============================================================
-REM  Removes every trace of the old HeronKeys version
+REM  Deletes files matching a pattern in a folder, except this script
 REM ============================================================
-:removeheronkeys
-for %%G in ("%LOCALAPPDATA%\HeronKeys" "%APPDATA%\HeronKeys" "%USERPROFILE%\HeronKeys") do if exist "%%~G" rmdir /S /Q "%%~G" >nul 2>&1
-for %%D in ("%DESK%" "%USERPROFILE%\Desktop" "%OneDrive%\Desktop" "%PUBLIC%\Desktop" "%USERPROFILE%\Downloads" "%APPDATA%\Microsoft\Windows\Start Menu\Programs" "%APPDATA%\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar") do call :hkfolder "%%~D"
-set "HKLEFT="
-if exist "%LOCALAPPDATA%\HeronKeys" set "HKLEFT=1"
-if exist "%DESK%\HeronKeys.lnk" set "HKLEFT=1"
-if defined HKLEFT (echo          Heads up: some HeronKeys files are still in use.) else (echo          HeronKeys fully removed.)
-exit /b 0
-:hkfolder
-if "%~1"=="" exit /b 0
-if "%~1"=="\Desktop" exit /b 0
-if not exist "%~1\" exit /b 0
-REM Files: shortcuts, launchers, zips, anything named HeronKeys
-for %%F in ("%~1\*HeronKeys*") do if not exist "%%~fF\" del /F /Q "%%~fF" >nul 2>&1
-REM Folders named HeronKeys (old game copies)
-for /d %%F in ("%~1\*HeronKeys*") do rmdir /S /Q "%%~fF" >nul 2>&1
-exit /b 0
-
-REM Deletes matching icons and launchers (.lnk .bat .url) in a folder
 :cleanfolder
 if not exist "%~1\" exit /b 0
 for %%F in ("%~1\%~2") do (
   if /I not "%%~fF"=="%ME%" if not exist "%%~fF\" call :delshortcut "%%~fF"
 )
 exit /b 0
+REM Only removes icons and launchers (.lnk .bat .url), never a student's own files
 :delshortcut
 if /I "%~x1"==".lnk" del /F /Q "%~1" >nul 2>&1
 if /I "%~x1"==".bat" del /F /Q "%~1" >nul 2>&1
 if /I "%~x1"==".url" del /F /Q "%~1" >nul 2>&1
 exit /b 0
 
-REM Desktop shortcut straight to Quaver.exe. Tries PowerShell, then Windows Script Host.
+REM ============================================================
+REM  Desktop icon that opens Quaver.exe directly (no .bat needed
+REM  to play). Tries PowerShell, then Windows Script Host.
+REM ============================================================
 :makeicon
 set "LNK=%DESK%\Quaver Heron Edition.lnk"
 set "EXE=%LOCAL%\Quaver.exe"
 set "VBS=%TEMP%\qhe_icon.vbs"
+
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:LNK); $s.TargetPath=$env:EXE; $s.WorkingDirectory=$env:LOCAL; $s.IconLocation=$env:EXE+',0'; $s.Save()" >nul 2>&1
 if exist "%LNK%" goto iconok
+
 > "%VBS%" echo Set s = CreateObject("WScript.Shell")
 >>"%VBS%" echo Set l = s.CreateShortcut("%LNK%")
 >>"%VBS%" echo l.TargetPath = "%EXE%"
@@ -192,11 +143,11 @@ if exist "%LNK%" goto iconok
 cscript //nologo //B "%VBS%" >nul 2>&1
 del /f /q "%VBS%" >nul 2>&1
 if exist "%LNK%" goto iconok
-color 0E
-echo          Couldn't make the shortcut on this laptop.
+
+echo          Couldn't make the icon. Tell Mr. Nam.
 exit /b 0
 :iconok
-echo          Shortcut ready: Quaver Heron Edition
+echo          Desktop icon ready: Quaver Heron Edition
 exit /b 0
 
 REM Finds the real Desktop, even when OneDrive moved it
