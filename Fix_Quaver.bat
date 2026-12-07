@@ -13,7 +13,8 @@ REM ============================================================
 
 set "LOCAL=%LOCALAPPDATA%\QuaverHeronEdition"
 set "OLDLOCAL=%LOCALAPPDATA%\HeronKeys"
-set "WORK=%TEMP%\QuaverInstall"
+REM Work in the student's Downloads folder (like a USB copy), not Temp
+set "WORK=%USERPROFILE%\Downloads\QuaverInstall"
 set "ME=%~f0"
 set "SHARE=\\FILESERVER\student$\VRMS\VRMS Tech\Nguyen"
 set "ZIP="
@@ -38,7 +39,7 @@ pause
 exit /b 1
 
 :fromzip
-echo    [1/4] Downloading the game... (a few minutes, don't close this window)
+echo    [1/4] Copying the game zip to your Downloads folder... (a few minutes, don't close this window)
 echo          From: %ZIP%
 if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
 mkdir "%WORK%" >nul 2>&1
@@ -106,9 +107,9 @@ echo    [4/4] Making the desktop shortcut...
 call :makeicon
 echo.
 
-REM Clean up the zip (this file goes too, once the window closes)
-if exist "%WORK%\x" rmdir /S /Q "%WORK%\x" >nul 2>&1
-del /F /Q "%WORK%\game.zip" >nul 2>&1
+REM Clean up the downloaded zip and unpacked copy
+cd /d "%USERPROFILE%"
+if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
 
 color 0A
 echo    ======================================================
