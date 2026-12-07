@@ -14,15 +14,14 @@ REM ============================================================
 set "LOCAL=%LOCALAPPDATA%\QuaverHeronEdition"
 set "OLDLOCAL=%LOCALAPPDATA%\HeronKeys"
 set "WORK=%TEMP%\QuaverInstall"
+set "ME=%~f0"
 set "SHARE=\\FILESERVER\student$\VRMS\VRMS Tech\Nguyen"
 set "ZIP="
 if exist "%~dp0QuaverHeronEdition.zip" set "ZIP=%~dp0QuaverHeronEdition.zip"
 if not defined ZIP if exist "%SHARE%\QuaverHeronEdition.zip" set "ZIP=%SHARE%\QuaverHeronEdition.zip"
 if not defined ZIP if exist "%SHARE%\QuaverHeronEdition\QuaverHeronEdition.zip" set "ZIP=%SHARE%\QuaverHeronEdition\QuaverHeronEdition.zip"
 
-if /I "%~1"=="local" goto install
 
-REM ---------- Running from the flash drive ----------
 cls
 echo.
 echo    ======================================================
@@ -31,7 +30,6 @@ echo        Installing for: %USERNAME%
 echo    ======================================================
 echo.
 if defined ZIP goto fromzip
-if exist "%~dp0QuaverHeronEdition\Quaver.exe" goto fromfolder
 color 0C
 echo    Can't find the game zip. Nothing was changed on this laptop.
 echo    Make sure you're on school Wi-Fi, then tell Mr. Nam!
@@ -46,30 +44,9 @@ if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
 mkdir "%WORK%" >nul 2>&1
 copy /Y "%ZIP%" "%WORK%\game.zip" >nul
 if not exist "%WORK%\game.zip" goto copyfail
-copy /Y "%~f0" "%WORK%\Install_Quaver_USB.bat" >nul
-color 0A
+echo          Downloaded.
 echo.
-echo    *** Download done! Installing now... ***
-echo.
-start "Quaver Installer" cmd /c ""%WORK%\Install_Quaver_USB.bat" local"
-timeout /t 2 /nobreak >nul
-exit /b 0
-
-:fromfolder
-REM Slow backup: no zip, so copy the folder. Drive must stay plugged in.
-echo    No zip found, copying the folder instead (slower).
-echo    LEAVE THE FLASH DRIVE PLUGGED IN.
-echo.
-if exist "%WORK%" rmdir /S /Q "%WORK%" >nul 2>&1
-robocopy "%~dp0QuaverHeronEdition" "%WORK%\QuaverHeronEdition" /E /MT:16 /NFL /NDL /NJH /NJS /NP /R:1 /W:1 >nul
-if not exist "%WORK%\QuaverHeronEdition\Quaver.exe" goto copyfail
-copy /Y "%~f0" "%WORK%\Install_Quaver_USB.bat" >nul
-color 0A
-echo    *** Download done! Installing now... ***
-echo.
-start "Quaver Installer" cmd /c ""%WORK%\Install_Quaver_USB.bat" local"
-timeout /t 2 /nobreak >nul
-exit /b 0
+goto install
 
 :copyfail
 color 0C
@@ -80,27 +57,19 @@ pause
 exit /b 1
 
 REM ============================================================
-REM  Running from the laptop (flash drive can be gone now)
+REM  Install
 REM ============================================================
 :install
-cls
-echo.
-echo    ======================================================
-echo        QUAVER: HERON EDITION  -  Installing for %USERNAME%
-echo    ======================================================
-echo.
 
 REM Unzip first, so nothing gets erased if the zip is bad
 if exist "%WORK%\game.zip" (
   echo    Unpacking the game...
   mkdir "%WORK%\x" >nul 2>&1
   tar -xf "%WORK%\game.zip" -C "%WORK%\x" >nul 2>&1
-  if not exist "%WORK%\x\QuaverHeronEdition\Quaver.exe" if not exist "%WORK%\x\Quaver.exe" powershell -NoProfile -ExecutionPolicy Bypass -Command "Expand-Archive -LiteralPath (Join-Path $env:WORK 'game.zip') -DestinationPath (Join-Path $env:WORK 'x') -Force" >nul 2>&1
 )
 set "GAMESRC="
 if exist "%WORK%\x\QuaverHeronEdition\Quaver.exe" set "GAMESRC=%WORK%\x\QuaverHeronEdition"
 if not defined GAMESRC if exist "%WORK%\x\Quaver.exe" set "GAMESRC=%WORK%\x"
-if not defined GAMESRC if exist "%WORK%\QuaverHeronEdition\Quaver.exe" set "GAMESRC=%WORK%\QuaverHeronEdition"
 if not defined GAMESRC goto badzip
 
 REM ---------- Step 2: erase ----------
@@ -112,7 +81,7 @@ if exist "%LOCAL%" rmdir /S /Q "%LOCAL%" >nul 2>&1
 if exist "%LOCAL%\Quaver.exe" goto lockedfiles
 call :finddesktop
 for %%P in ("*HeronKeys*" "*Quaver*" "*Heron Edition*" "Play_*" "Get_AcademyMaps*" "Reset_*") do call :cleanfolder "%DESK%" %%P
-for %%P in ("Play_HeronKeys*" "Play_QuaverHeronEdition*" "Get_AcademyMaps*" "Reset_QuaverHeronEdition*" "Fix_Quaver*") do call :cleanfolder "%USERPROFILE%\Downloads" %%P
+for %%P in ("Play_HeronKeys*" "Play_QuaverHeronEdition*" "Get_AcademyMaps*" "Reset_QuaverHeronEdition*") do call :cleanfolder "%USERPROFILE%\Downloads" %%P
 call :removeheronkeys
 echo          Done.
 echo.
@@ -197,7 +166,7 @@ REM Deletes matching icons and launchers (.lnk .bat .url) in a folder
 :cleanfolder
 if not exist "%~1\" exit /b 0
 for %%F in ("%~1\%~2") do (
-  if not exist "%%~fF\" call :delshortcut "%%~fF"
+  if /I not "%%~fF"=="%ME%" if not exist "%%~fF\" call :delshortcut "%%~fF"
 )
 exit /b 0
 :delshortcut
