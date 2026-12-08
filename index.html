@@ -63,7 +63,7 @@ h2{font-size:26px;margin-bottom:12px}
 .p-pts{color:var(--magenta);border-color:var(--magenta)}
 .p-clip{color:var(--cyan);border-color:var(--cyan)}
 .ex{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--cyan);border-radius:var(--radius);overflow:hidden}
-.ex.rookie{border-left-color:var(--green)} .ex.builder{border-left-color:var(--cyan)} .ex.designer{border-left-color:var(--magenta)} .ex.boss{border-left-color:var(--yellow)}
+.ex.rookie{border-left-color:var(--green)} .ex.builder{border-left-color:var(--cyan)} .ex.designer{border-left-color:var(--magenta)} .ex.boss{border-left-color:var(--yellow)} .ex.holiday{border-left-color:#e84040}
 .ex.done{opacity:.72}
 .me{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .me select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px}
@@ -226,6 +226,7 @@ nav{background:rgba(11,20,36,.92)}
   <a href="#day2">2K</a>
   <a href="#day3">3K</a>
   <a href="#day4">4K</a>
+  <a href="#holiday">❄ Holiday</a>
   <a href="#challenges">Daily Challenges</a>
   <a href="#turnin">How to Turn In</a>
   <a href="board.html">🎟 Class Board</a>
@@ -349,6 +350,8 @@ const DAYS = [
  { id:"day2", rank:"2K", title:"2K", sub:"One finger per hand.", cls:"builder", keys:"SK" },
  { id:"day3", rank:"3K", title:"3K", sub:"Your right hand learns to roll.", cls:"designer", keys:"SKL" },
  { id:"day4", rank:"4K", title:"4K", sub:"Full layout. Time for revenge.", cls:"boss", keys:"ASKL" },
+ // bonus:true = extra section. Doesn't change ranks or the Mapper License.
+ { id:"holiday", bonus:true, title:"❄ Holiday Bonus", sub:"Songs you already know. Every card here is Bonus, so 2x points.", cls:"holiday", keys:"ASKL" },
 ];
 
 /* ---------- Exercises ----------
@@ -515,6 +518,53 @@ const EX = [
   submit:"your results screenshot, plus your tryout accuracy",
   hint:"Look how far you came. Seriously, this is the same game you played on day one." },
 ];
+
+/* ---------- Holiday bonus maps (new maps: students grab them with "Get this map") ---------- */
+EX.push(
+{ id:"H1", day:"holiday", name:"Holiday 1K: Jingle Bells", req:false, size:"Tiny", pts:50, pass:80,
+  map:"Academy Holiday 1K: Jingle Bells", qp:"maps/HeronAcademy_Holiday1K_JingleBells.qp",
+  intro:"You know this one. Every note you tap is a note of the song, all on <kbd>K</kbd>.",
+  steps:[
+   "This map is new, so it's not in your game yet. Click <b>⬇ Get this map</b>, then drag the file from Downloads onto the Quaver window.",
+   "Search <b>Holiday</b> and pick <b>Holiday 1K: Jingle Bells</b>.",
+   "The song plays twice. The second time adds the quick little notes, like the \"in a\" in \"one-horse open sleigh\".",
+   "Long note at the end of a line? Hold it like you're singing it.",
+  ],
+  hint:"Hum the song in your head while you play. If your taps match the words, you're on beat." },
+
+{ id:"H2", day:"holiday", name:"Holiday 2K: Auld Lang Syne", req:false, size:"Tiny", pts:75, pass:80,
+  map:"Academy Holiday 2K: Auld Lang Syne", qp:"maps/HeronAcademy_Holiday2K_AuldLangSyne.qp", readFirst:"2K: Ping Pong",
+  intro:"The song everybody sings at midnight on New Year's Eve. Slow and swingy, on <kbd>S</kbd> and <kbd>K</kbd>.",
+  steps:[
+   "Click <b>⬇ Get this map</b> and drag the file onto the Quaver window.",
+   "Search <b>Holiday</b> and pick <b>Holiday 2K: Auld Lang Syne</b>.",
+   "The rhythm goes <b>long, short, long, long</b>. Listen to one line before you trust your fingers.",
+   "The last time through adds a <b>jump</b> (both keys) at the start of each bar.",
+  ],
+  hint:"Tapping the short note too early? Wait for it. It sits right before the next beat, not in the middle." },
+
+{ id:"H3", day:"holiday", name:"Holiday 3K: Deck the Halls", req:false, size:"Short", pts:75, pass:80,
+  map:"Academy Holiday 3K: Deck the Halls", qp:"maps/HeronAcademy_Holiday3K_DecktheHalls.qp", readFirst:"3K: Stairway",
+  intro:"Fa la la la la. The fast \"fa la la\" parts are quick rolls and stairs on <kbd>S</kbd> <kbd>K</kbd> <kbd>L</kbd>.",
+  steps:[
+   "Click <b>⬇ Get this map</b> and drag the file onto the Quaver window.",
+   "Search <b>Holiday</b> and pick <b>Holiday 3K: Deck the Halls</b>.",
+   "The words are slow. The <b>fa la la</b> parts are fast. Get ready when you hear one coming.",
+   "The second time through adds a two-key chord at the start of each bar.",
+  ],
+  hint:"Missing the fa la las? Replay 3K: Right Hand Roll once. It's the same finger roll." },
+
+{ id:"H4", day:"holiday", name:"Holiday 4K: Jingle Bells Turbo", req:false, size:"Short", pts:150, pass:80,
+  map:"Academy Holiday 4K: Jingle Bells Turbo", qp:"maps/HeronAcademy_Holiday4K_JingleBellsTurbo.qp", readFirst:"4K: Full Flock",
+  intro:"The whole song this time, \"Dashing through the snow\" and all. Four lanes, and a lot faster.",
+  steps:[
+   "Click <b>⬇ Get this map</b> and drag the file onto the Quaver window.",
+   "Search <b>Holiday</b> and pick <b>Holiday 4K: Jingle Bells Turbo</b>.",
+   "When the tune goes up, the notes move right. When it goes down, they move left.",
+   "The last chorus adds jumps on the first beat of every bar. Finish strong.",
+  ],
+  hint:"Too fast? Play Holiday 1K: Jingle Bells first to lock in the rhythm, then come back." },
+);
 
 const CH = {
  easy:[
@@ -686,7 +736,7 @@ function render(){
     return `<div id="${d.id}"><div class="day"><div><h3>${d.title}</h3><div class="sub">${d.sub}</div></div>
       ${keysHTML(d.keys)}</div>
       <div class="grid">${list.map(card).join("")}</div>
-      <p class="sub" style="margin:8px 0 0">Pass the required ones to rank up to <b style="color:var(--yellow)">${d.rank}</b>.</p></div>`;
+      <p class="sub" style="margin:8px 0 0">${d.bonus ? "All Bonus. These don't change your rank, but they count for points and free seating." : `Pass the required ones to rank up to <b style="color:var(--yellow)">${d.rank}</b>.`}</p></div>`;
   }).join("");
   wire(); progress();
 }
@@ -709,13 +759,14 @@ function progress(){
   const req=EX.filter(e=>e.req), got=req.filter(e=>isDone(e.id));
   const pts=EX.filter(e=>isDone(e.id)).reduce((s,e)=>s+ptsOf(e),0);
   let rank="Unranked";
-  for(const d of DAYS){ if(EX.filter(e=>e.req&&e.day===d.id).every(e=>isDone(e.id))) rank=d.rank; else break; }
+  const RANKED=DAYS.filter(d=>!d.bonus);
+  for(const d of RANKED){ if(EX.filter(e=>e.req&&e.day===d.id).every(e=>isDone(e.id))) rank=d.rank; else break; }
   const licensed = req.every(e=>isDone(e.id));
   document.getElementById("rankName").textContent = licensed ? "Licensed Heron Mapper" : (rank==="Unranked"?rank:rank+" Cleared");
   document.getElementById("ptsLine").textContent = pts+" points";
   document.getElementById("reqLine").textContent = `${got.length} / ${req.length} required`;
   document.getElementById("barFill").style.width = (got.length/req.length*100)+"%";
-  const names=DAYS.map(d=>d.rank);
+  const names=RANKED.map(d=>d.rank);
   const reached = licensed?names.length+1:names.indexOf(rank)+1;
   document.getElementById("rankRow").innerHTML = [...names,"Mapper License"].map((n,i)=>`<span class="rk ${i<reached?"on":""}">${i<reached?"★":"☆"} ${n}</span>`).join("");
 }

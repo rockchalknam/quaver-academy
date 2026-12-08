@@ -5,7 +5,7 @@ chart note so taps match what students hear. Output per map:
   out/songs/<folder>/  (audio.mp3, bg.jpg, map.qua)  -> drop in the Songs folder
   out/qp/<folder>.qp                                  -> drag onto the game window
 """
-import os, subprocess, zipfile, shutil, math
+import os, re, sys, subprocess, zipfile, shutil, math
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
@@ -192,6 +192,118 @@ STUDIO = [
       bars=["2 . . . . . . ."] + [REST] * 15),
 ]
 
+
+# ---------------------------------------------------------------- holiday maps
+# Public-domain holiday tunes. The melody is written out note by note and the
+# chart is built from it, so every tap lands on a melody note students know.
+#   melody token = NOTE:LENGTH   (length in eighth notes, R = rest)
+#   each line below is one bar and must add up to 8
+NOTE_PC = dict(C=0, D=2, E=4, F=5, G=7, A=9, B=11)
+def parse_mel(bars):
+    out = []; pos = 0
+    for b, bar in enumerate(bars):
+        n = 0
+        for tok in bar.split():
+            name, ln = tok.split(":"); ln = int(ln)
+            if name != "R":
+                mm = re.fullmatch(r"([A-G])(#|b)?(\d)?", name); assert mm, tok
+                midi = 12 * (int(mm.group(3) or 4) + 1) + NOTE_PC[mm.group(1)] + {"#": 1, "b": -1, None: 0}[mm.group(2)]
+                out.append((pos, midi, ln))
+            pos += ln; n += ln
+        assert n == 8, (b, bar, n)
+    return out
+
+def chart_from_melody(mel, lanes, plan):
+    """plan: list of (first_bar, last_bar, options). Options:
+       skip_off  drop quick notes that land between beats
+       hold      melody notes this long (in eighths) become long notes
+       jump      'down' = add a second key on the first beat of each bar"""
+    k = len(lanes); notes = []; i = None; prev = None; prev_s = None
+    for s8, midi, dur in mel:
+        bar = s8 // 8
+        opt = next((o for a, b, o in plan if a <= bar <= b), None)
+        if opt is None: continue
+        if opt.get("skip_off") and s8 % 2 == 1: continue
+        if i is None: i = 0 if k < 3 else min(k - 1, max(0, (midi - 55) // 5))
+        elif k == 1: i = 0
+        elif midi == prev:
+            if s8 - prev_s <= 1: i = i + 1 if i + 1 < k else i - 1
+        elif k == 2: i = 1 - i
+        else:
+            d = 1 if midi > prev else -1
+            step = 2 if (k >= 4 and abs(midi - prev) >= 7) else 1
+            want = i + d * step
+            if not 0 <= want < k: want = i + d
+            if not 0 <= want < k: want = i - d
+            i = want
+        prev, prev_s = midi, s8
+        ln = dur - 2 if opt.get("hold") and dur >= opt["hold"] else 0
+        notes.append((s8, lanes[i], ln))
+        if opt.get("jump") == "down" and s8 % 8 == 0 and not ln and k > 1:
+            j = k - 1 - i
+            if j == i: j = i + 1 if i + 1 < k else i - 1
+            notes.append((s8, lanes[j], 0))
+    return notes
+
+JB_CHORUS = ["E:2 E:2 E:4", "E:2 E:2 E:4", "E:2 G:2 C:3 D:1", "E:8",
+             "F:2 F:2 F:3 F:1", "F:2 E:2 E:2 E:1 E:1", "E:2 D:2 D:2 E:2", "D:4 G:4",
+             "E:2 E:2 E:4", "E:2 E:2 E:4", "E:2 G:2 C:3 D:1", "E:8",
+             "F:2 F:2 F:3 F:1", "F:2 E:2 E:2 E:1 E:1", "G:2 G:2 F:2 D:2", "C:8"]
+JB_CHORUS_CH = [0, 0, 0, 0, 5, 0, 7, 7, 0, 0, 0, 0, 5, 0, 7, 0]
+JB_VERSE = ["G3:2 E:2 D:2 C:2", "G3:8", "G3:2 E:2 D:2 C:2", "A3:8",
+            "A3:2 F:2 E:2 D:2", "B3:8", "G:2 G:2 F:2 D:2", "E:8",
+            "G3:2 E:2 D:2 C:2", "G3:8", "G3:2 E:2 D:2 C:2", "A3:8",
+            "A3:2 F:2 E:2 D:2", "G:2 G:2 G:2 G:2", "A:2 G:2 F:2 D:2", "C:4 G:4"]
+JB_VERSE_CH = [0, 0, 0, 5, 2, 7, 7, 0, 0, 0, 0, 5, 2, 7, 7, 0]
+ALS_VERSE = ["R:6 G3:2",
+             "C:3 C:1 C:2 E:2", "D:3 C:1 D:2 E:2", "C:3 C:1 E:2 G:2", "A:6 A:2",
+             "G:3 E:1 E:2 C:2", "D:3 C:1 D:2 E:2", "C:3 A3:1 A3:2 G3:2", "C:6 A:2"]
+ALS_CHORUS = ["G:3 E:1 E:2 C:2", "D:3 C:1 D:2 A:2", "G:3 E:1 E:2 G:2", "A:6 C5:2",
+              "G:3 E:1 E:2 C:2", "D:3 C:1 D:2 E:2", "C:3 A3:1 A3:2 G3:2"]
+ALS_CH = [0, 7, 0, 5, 0, 7, 5, 0]
+DECK = ["G:3 F:1 E:2 D:2", "C:2 D:2 E:2 C:2", "D:1 E:1 F:1 D:1 E:3 D:1", "C:2 B3:2 C:4",
+        "G:3 F:1 E:2 D:2", "C:2 D:2 E:2 C:2", "D:1 E:1 F:1 D:1 E:3 D:1", "C:2 B3:2 C:4",
+        "D:3 E:1 F:2 D:2", "E:3 F:1 G:2 D:2", "E:1 F#:1 G:2 A:1 B:1 C5:2", "B:2 A:2 G:4",
+        "G:3 F:1 E:2 D:2", "C:2 D:2 E:2 C:2", "A:1 A:1 A:1 A:1 G:3 F:1", "E:2 D:2 C:4"]
+DECK_CH = [0, 0, 7, 0, 0, 0, 7, 0, 7, 0, 9, 7, 0, 0, 5, 0]
+
+HOLIDAY = [
+ dict(code="Holiday 1K", name="Jingle Bells", bpm=100, key=60, pass_="1K", lanes=[3],
+      desc="Holiday 1K. Jingle Bells (James Pierpont, 1857). Tap the tune on K.",
+      mel=JB_CHORUS * 2, chords=JB_CHORUS_CH * 2,
+      plan=[(0, 15, dict(skip_off=True, hold=8)), (16, 31, dict(hold=8))]),
+ dict(code="Holiday 2K", name="Auld Lang Syne", bpm=104, key=65, pass_="2K", lanes=[2, 3],
+      desc="Holiday 2K. Auld Lang Syne (Scottish traditional). The New Year's Eve song, on S and K.",
+      mel=ALS_VERSE + ALS_CHORUS + ["C:6 A:2"] + ALS_CHORUS + ["C:8"],
+      chords=[0] + ALS_CH * 3,
+      plan=[(0, 16, dict(hold=6)), (17, 24, dict(hold=6, jump="down"))]),
+ dict(code="Holiday 3K", name="Deck the Halls", bpm=108, key=62, pass_="3K", lanes=[2, 3, 4],
+      desc="Holiday 3K. Deck the Halls (Welsh traditional). Fa la la stairs on S K L.",
+      mel=DECK * 2, chords=DECK_CH * 2,
+      plan=[(0, 15, dict()), (16, 31, dict(jump="down"))]),
+ dict(code="Holiday 4K", name="Jingle Bells Turbo", bpm=132, key=63, pass_="4K", lanes=[1, 2, 3, 4],
+      desc="Holiday 4K. Jingle Bells, the whole song, all four lanes, and fast.",
+      mel=JB_VERSE + JB_CHORUS + JB_CHORUS, chords=JB_VERSE_CH + JB_CHORUS_CH * 2,
+      plan=[(0, 15, dict(hold=8)), (16, 31, dict(hold=8)), (32, 47, dict(hold=8, jump="down"))]),
+]
+for _m in HOLIDAY:
+    _m["holiday"] = True
+    _m["melnotes"] = parse_mel(_m["mel"])
+    _m["bars"] = _m["mel"]
+    assert len(_m["chords"]) == len(_m["mel"]), _m["code"]
+    _m["prog"] = [_m["chords"][0]] + _m["chords"] + [0]
+
+def bell(freq, dur):
+    d = max(.22, min(.9, dur * .55))
+    return (tone(freq, dur + .3, "sine", d=d, vol=.26) + tone(freq * 2, dur + .3, "sine", d=d * .5, vol=.10)
+            + tone(freq * 3, dur + .3, "sine", d=d * .3, vol=.05) + tone(freq, dur + .3, "tri", d=d * .6, vol=.10))
+
+def sleigh(loud=False):
+    n = int(.11 * SR); t = np.arange(n) / SR
+    nz = np.diff(rng.standard_normal(n), prepend=0)
+    ring = sum(np.sin(2 * np.pi * f * t) for f in (3100, 4350, 5600, 7100)) / 4
+    return (nz * .5 + ring) * np.exp(-t * 38) * (.085 if loud else .04)
+
 LEAD_BARS = 2  # bar 0: count-in sticks, bar 1: music, notes start bar 2
 START_MS = 1000
 
@@ -224,9 +336,19 @@ def render_audio(m, notes, nbars, lead=True):
         if last: put(buf, tb, HO); continue
         put(buf, tb + 2 * spb, K)
         put(buf, tb + spb, S); put(buf, tb + 3 * spb, S)
-        for s in range(8): put(buf, tb + s * e8, HO if s == 7 and b % 4 == 0 else H)
+        for s in range(8):
+            if m.get("holiday"): put(buf, tb + s * e8, sleigh(s % 2 == 0))
+            else: put(buf, tb + s * e8, HO if s == 7 and b % 4 == 0 else H)
     # lead plucks on every chart note (Studio maps skip these)
     if not lead: notes = []
+    if m.get("holiday"):
+        tr = m["key"] - 60 + 12
+        for s8, midi, dur in m["melnotes"]:
+            t = t0 + (LEAD_BARS * 8 + s8) * e8
+            f = midi_hz(midi + tr)
+            put(buf, t, bell(f, dur * e8))
+            if dur >= 6: put(buf, t, hold(f, (dur - 2) * e8) * .45)
+        notes = []
     multi = len({l for _, l, _ in notes}) > 1
     for i, (s8, lane, ln) in enumerate(notes):
         b = LEAD_BARS + s8 // 8
@@ -239,14 +361,27 @@ def render_audio(m, notes, nbars, lead=True):
     buf /= max(1e-9, np.abs(buf).max()) / .89
     return buf, t0
 
+def fit(text, size, maxw):
+    while size > 40 and font(size).getlength(text) > maxw: size -= 6
+    return font(size)
+
 def bg(m, path):
     W, H = 1920, 1080
+    hol = m.get("holiday")
     im = Image.new("RGB", (W, H)); d = ImageDraw.Draw(im)
     for y in range(H):
         k = y / H
-        d.line([(0, y), (W, y)], fill=(int(11 + 30 * k), int(20 + 10 * k), int(36 + 40 * k)))
+        d.line([(0, y), (W, y)], fill=(int(10 + 22 * k), int(26 + 34 * k), int(40 + 22 * k)) if hol
+               else (int(11 + 30 * k), int(20 + 10 * k), int(36 + 40 * k)))
+    if hol:
+        snow = np.random.default_rng(sum(map(ord, m["code"])))
+        for _ in range(170):
+            x, y, r = int(snow.integers(0, W)), int(snow.integers(0, H)), int(snow.integers(2, 7))
+            c = int(snow.integers(120, 235))
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(c, c, min(255, c + 15)))
     lanes = {"1K": [3], "2K": [2, 3], "3K": [2, 3, 4], "4K": [1, 2, 3, 4]}[m["pass_"]]
-    cols = [(62, 230, 255), (255, 79, 216), (255, 216, 74), (93, 255, 155)]
+    cols = [(232, 64, 64), (93, 220, 130), (255, 216, 74), (242, 238, 252)] if hol \
+        else [(62, 230, 255), (255, 79, 216), (255, 216, 74), (93, 255, 155)]
     x0 = 1240
     for i in range(4):
         on = (i + 1) in lanes
@@ -259,9 +394,9 @@ def bg(m, path):
         d.text((x0 + i * 140 + 55, 985), "ASKL"[i], fill=(242, 238, 252) if on else (70, 95, 140),
                font=font(56), anchor="mm")
     d.rounded_rectangle([x0 - 10, 870, x0 + 4 * 140, 884], 7, fill=(242, 238, 252))
-    d.text((120, 300), "HERON ACADEMY", fill=(62, 230, 255), font=font(64))
-    d.text((120, 390), m["code"], fill=(255, 216, 74), font=font(150 if m.get("studio") else 190))
-    d.text((120, 620), m["name"], fill=(242, 238, 252), font=font(110))
+    d.text((120, 300), "HERON ACADEMY", fill=(232, 64, 64) if hol else (62, 230, 255), font=font(64))
+    d.text((120, 390), m["code"], fill=(255, 216, 74), font=fit(m["code"], 150 if m.get("studio") else 190, 1040))
+    d.text((120, 620), m["name"], fill=(242, 238, 252), font=fit(m["name"], 110, 1040))
     d.text((120, 790), f"{m['bpm']} BPM  ·  " + ("Build it in the Editor" if m.get("studio") else "Quaver: Heron Edition"), fill=(183, 174, 211), font=font(48))
     im.save(path, quality=88)
 
@@ -300,12 +435,14 @@ def write_qua(m, notes, path):
     open(path, "w", encoding="utf-8").write("\n".join(L) + "\n")
 
 def main():
+    # "python build_maps.py holiday" builds only the holiday maps
+    todo = HOLIDAY if "holiday" in sys.argv[1:] else MAPS + STUDIO + HOLIDAY
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, "songs")); os.makedirs(os.path.join(OUT, "qp"))
-    for m in MAPS + STUDIO:
+    for m in todo:
         folder = f"HeronAcademy_{m['code'].replace(' ', '')}_{m['name'].replace(' ', '')}"
         d = os.path.join(OUT, "songs", folder); os.makedirs(d)
-        notes = parse(m["bars"])
+        notes = chart_from_melody(m["melnotes"], m["lanes"], m["plan"]) if m.get("holiday") else parse(m["bars"])
         buf, _ = render_audio(m, notes, len(m["bars"]), lead=not m.get("studio"))
         wav = os.path.join(d, "a.wav")
         import wave
@@ -321,7 +458,7 @@ def main():
         with zipfile.ZipFile(os.path.join(OUT, "qp", folder + ".qp"), "w", zipfile.ZIP_DEFLATED) as z:
             for f in os.listdir(d): z.write(os.path.join(d, f), f)
         secs = len(buf) / SR
-        print(f"{m['code']:5} {m['name']:16} {m['bpm']:3} bpm  {len(notes):3} notes  {secs:4.0f}s  -> {folder}")
+        print(f"{m['code']:10} {m['name']:18} {m['bpm']:3} bpm  {len(notes):3} notes  {secs:4.0f}s  -> {folder}")
 
 if __name__ == "__main__":
     main()

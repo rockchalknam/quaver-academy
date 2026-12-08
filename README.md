@@ -13,7 +13,8 @@ Students train from 1K to 4K, then build their own maps in the editor.
 ## What's here
 - `index.html` : the Academy page (exercises, ranks, turn-in links, daily challenges)
 - `Play_QuaverHeronEdition.bat` : student launcher. Copies the game from the classroom drive to the laptop and makes a desktop shortcut
-- `tools/build_maps.py` : builds the Academy and Studio maps (original music + charts). Run `python build_maps.py`, needs numpy, Pillow and ffmpeg
+- `tools/build_maps.py` : builds the Academy, Studio and Holiday maps (music + charts). Run `python build_maps.py`, or `python build_maps.py holiday` for just the holiday set. Needs numpy, Pillow and ffmpeg
+- Holiday maps use public-domain tunes (Jingle Bells, Auld Lang Syne, Deck the Halls). To add one, write its melody in the HOLIDAY section of the script and the chart is built from it
 
 ## Updating
 - Change exercises, form links and sheet links in the **SETTINGS** section at the top of the script in `index.html`
