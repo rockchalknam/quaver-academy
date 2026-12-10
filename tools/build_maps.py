@@ -177,8 +177,19 @@ MAPS = [
                     (["14 . 23 . 14 . 23 .", "1 2 3 4 3 2 1 ."], 3),
                     (["14 . 2 3 4 . 23 .", "4 3 2 1 2 3 4 ."], 3),
                     (["14 . . . . . . ."], 1))),
- # Advanced tier. Four 8-bar phases (ki, sho, ten, ketsu), no rest bars.
- dict(code="4K-3", name="Revenge Run Advanced", bpm=140, key=57, prog=[0, 8, 3, 10], pass_="4K",
+ # Revenge Run: four 8-bar phases (ki, sho, ten, ketsu). Sits between Heron Steps and Advanced.
+ dict(code="4K-3", name="Revenge Run", bpm=120, key=59, prog=[0, 5, 9, 7], pass_="4K",
+      desc="4K bonus. Stairs, jumps, holds and jacks in four parts.",
+      bars=sections(
+          (["1 2 3 4 . . 4 3", "2 1 . . 1 2 3 4", "4 3 2 1 2 3 4 .", "1 2 3 4 3 2 1 ."], 2),
+          (["14 . 2 3 14 . . .", "1 4 1 4 23 . . .", "23 . 1 4 23 . . .", "2 3 2 3 14 . 14 ."], 2),
+          (["1~4 . 3 . 4 . 3 .", "4~4 . 2 . 1 . 2 .", "12 . 34 . 12 . 34 .", "1 1 4 4 23 . . .",
+            "2~4 . 4 . 3 . 4 .", "3~4 . 1 . 2 . 1 .", "14 . 23 . 14 . 23 .", "1 2 3 4 14 . . ."], 1),
+          (["14 . 2 3 4 3 2 1", "23 . 3 2 1 2 3 4", "1 2 3 4 14 . 23 .", "4 3 2 1 14 . 23 .",
+            "12 . 34 . 1 2 3 4", "13 . 24 . 4 3 2 1", "1 2 3 4 4 3 2 1", "14 . 23 . 14 . . ."], 1),
+          (["14~4 . . . . . . ."], 1))),
+ # Advanced tier. Same four phases, no rest bars.
+ dict(code="4K-4", name="Revenge Run Advanced", bpm=140, key=57, prog=[0, 8, 3, 10], pass_="4K",
       desc="4K advanced. Nonstop streams, trills under holds, jacks and hands.",
       bars=sections(
           # ki: nonstop stairs
