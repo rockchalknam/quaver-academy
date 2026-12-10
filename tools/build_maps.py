@@ -177,6 +177,21 @@ MAPS = [
                     (["14 . 23 . 14 . 23 .", "1 2 3 4 3 2 1 ."], 3),
                     (["14 . 2 3 4 . 23 .", "4 3 2 1 2 3 4 ."], 3),
                     (["14 . . . . . . ."], 1))),
+ # Advanced tier. Four 8-bar phases (ki, sho, ten, ketsu), no rest bars.
+ dict(code="4K-3", name="Revenge Run Advanced", bpm=140, key=57, prog=[0, 8, 3, 10], pass_="4K",
+      desc="4K advanced. Nonstop streams, trills under holds, jacks and hands.",
+      bars=sections(
+          # ki: nonstop stairs
+          (["1 2 3 4 3 2 1 2", "3 4 3 2 1 2 3 .", "4 3 2 1 2 3 4 3", "2 1 2 3 4 3 2 ."], 2),
+          # sho: jumps and trills join in
+          (["14 . 2 3 14 . 3 2", "1 4 1 4 23 . 23 .", "23 . 1 4 23 . 4 1", "2 3 2 3 14 . 14 ."], 2),
+          # ten: the twist. One hand holds while the other trills, then jacks and hands
+          (["1~6 3 4 3 4 3 . 2", "4~6 2 1 2 1 2 . 3", "12 . 34 . 12 34 12 .", "1 1 4 4 2 2 3 3",
+            "2~6 4 3 4 3 4 . 1", "3~6 1 2 1 2 1 . 4", "123 . 234 . 123 . 234 .", "1 2 3 4 1 2 3 4"], 1),
+          # ketsu: everything at once
+          (["14 2 3 4 3 2 1 2", "23 4 3 2 1 2 3 4", "14 3 2 1 23 1 2 3", "4 3 2 1 14 . 23 .",
+            "12 3 4 3 34 2 1 2", "13 . 24 . 13 24 13 .", "1 2 3 4 4 3 2 1", "14 23 14 23 1234 . . ."], 1),
+          (["14~6 . . . . . . ."], 1))),
 ]
 
 REST = ". . . . . . . ."
@@ -263,7 +278,9 @@ def bg(m, path):
     d.rounded_rectangle([x0 - 10, 870, x0 + 4 * 140, 884], 7, fill=(242, 238, 252))
     d.text((120, 300), "HERON ACADEMY", fill=(62, 230, 255), font=font(64))
     d.text((120, 390), m["code"], fill=(255, 216, 74), font=font(150 if m.get("studio") else 190))
-    d.text((120, 620), m["name"], fill=(242, 238, 252), font=font(110))
+    nsz = 110  # shrink long names so they stay left of the lanes
+    while nsz > 60 and d.textlength(m["name"], font=font(nsz)) > x0 - 180: nsz -= 4
+    d.text((120, 620), m["name"], fill=(242, 238, 252), font=font(nsz))
     d.text((120, 790), f"{m['bpm']} BPM  ·  " + ("Build it in the Editor" if m.get("studio") else "Quaver: Heron Edition"), fill=(183, 174, 211), font=font(48))
     im.save(path, quality=88)
 
@@ -304,7 +321,10 @@ def write_qua(m, notes, path):
 def main():
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(os.path.join(OUT, "songs")); os.makedirs(os.path.join(OUT, "qp"))
+    import sys
+    only = sys.argv[1:]  # optional map codes, e.g. `python build_maps.py 4K-3` builds just that one
     for m in MAPS + STUDIO:
+        if only and m["code"] not in only: continue
         folder = f"HeronAcademy_{m['code'].replace(' ', '')}_{m['name'].replace(' ', '')}"
         d = os.path.join(OUT, "songs", folder); os.makedirs(d)
         notes = parse(m["bars"])
